@@ -2,7 +2,12 @@ import { useNavigate, useParams, useLocation } from "react-router-dom";
 import { useCallback, useState } from "react";
 import { AdminShell } from "@/components/AdminShell";
 import { Button } from "@/components/ui/button";
-import { useChangeUserRole } from "@/hooks/admin/users/mutations/useChangeUserRole";
+import {
+  useChangeUserRole,
+  type ChangeableRole,
+} from "@/hooks/admin/users/mutations/useChangeUserRole";
+import { handleAxiosError } from "@/lib/utils/errors/errorHandler";
+import type { AxiosError } from "axios";
 import {
   ArrowLeft,
   Mail,
@@ -36,6 +41,7 @@ const ROLE_LABELS: Record<string, string> = {
   buyer: "Buyer",
   seller: "Seller",
   admin: "Admin",
+  family_house_admin: "Family House Admin",
   superadmin: "Super Admin",
 };
 
@@ -76,23 +82,23 @@ const UserDetailPage = () => {
   } = useChangeUserRole();
 
   const handleChangeRole = useCallback(
-    async (newRole: string) => {
+    async (newRole: string, familyHouseId?: string) => {
       try {
         resetError();
         await changeUserRole({
           userId: userId!,
-          newRole: newRole as "buyer" | "admin" | "superadmin",
+          newRole: newRole as ChangeableRole,
+          familyHouseId,
         });
         appToast({
           title: "Change role",
           description: "User role changed successfully",
         });
       } catch (err) {
-        console.error("Failed to change user role:", err);
-        appToast({
-          title: "Change role",
-          description: `Failed to change user role:", ${err}`,
-        });
+        // show the server's reason (e.g. "change them to buyer first") and
+        // rethrow so the dialog stays open for another try
+        handleAxiosError(err as AxiosError);
+        throw err;
       }
     },
     [userId, changeUserRole, resetError],

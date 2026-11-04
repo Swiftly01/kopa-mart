@@ -17,13 +17,15 @@ import {
 } from "@/components/ui/select";
 import { AlertCircle, Loader2, Shield } from "lucide-react";
 import { User } from "@/types/user";
+import HousePicker from "@/components/admin/family-houses/HousePicker";
 
 
 interface ChangeRoleModalProps {
   isOpen: boolean;
   onClose: () => void;
   user: User;
-  onConfirm: (newRole: string) => Promise<void>;
+  // a rejected promise keeps the dialog open so the admin can correct and retry
+  onConfirm: (newRole: string, familyHouseId?: string) => Promise<void>;
   isLoading?: boolean;
   error?: string | null;
 }
@@ -31,6 +33,11 @@ interface ChangeRoleModalProps {
 const ROLE_OPTIONS = [
   { value: "buyer", label: "Buyer", description: "Can purchase items" },
   { value: "admin", label: "Admin", description: "Can manage users and content" },
+  {
+    value: "family_house_admin",
+    label: "Family House Admin",
+    description: "Runs one family house: lodges, beds, pickup and bookings",
+  },
   {
     value: "superadmin",
     label: "Super Admin",
@@ -41,8 +48,11 @@ const ROLE_OPTIONS = [
 const ROLE_COLORS: Record<string, string> = {
   buyer: "text-blue-600 bg-blue-50",
   admin: "text-purple-600 bg-purple-50",
+  family_house_admin: "text-emerald-600 bg-emerald-50",
   superadmin: "text-red-600 bg-red-50",
 };
+
+const FAMILY_HOUSE_ADMIN = "family_house_admin";
 
 export const ChangeRoleModal: React.FC<ChangeRoleModalProps> = ({
   isOpen,
@@ -53,12 +63,20 @@ export const ChangeRoleModal: React.FC<ChangeRoleModalProps> = ({
   error,
 }) => {
   const [selectedRole, setSelectedRole] = useState<string>(user.role);
+  const [familyHouseId, setFamilyHouseId] = useState("");
+
+  const needsHouse = selectedRole === FAMILY_HOUSE_ADMIN;
+  const canSubmit =
+    selectedRole !== user.role && (!needsHouse || Boolean(familyHouseId));
 
   const handleConfirm = async () => {
-    if (selectedRole !== user.role) {
-      await onConfirm(selectedRole);
-      onClose();
+    if (!canSubmit) return;
+    try {
+      await onConfirm(selectedRole, needsHouse ? familyHouseId : undefined);
+    } catch {
+      return; // the caller already told the admin what went wrong
     }
+    onClose();
   };
 
   const selectedRoleOption = ROLE_OPTIONS.find((r) => r.value === selectedRole);
@@ -124,6 +142,29 @@ export const ChangeRoleModal: React.FC<ChangeRoleModalProps> = ({
             )}
           </div>
 
+          {/* Which house the user will run */}
+          {needsHouse && (
+            <div className="space-y-2">
+              <label className="text-sm font-medium text-foreground">
+                Family house
+              </label>
+              <HousePicker
+                value={familyHouseId}
+                onChange={setFamilyHouseId}
+                disabled={isLoading}
+              />
+              <p className="text-xs text-muted-foreground">
+                Sellers and admins must be changed to buyer first.
+              </p>
+            </div>
+          )}
+
+          {user.role === FAMILY_HOUSE_ADMIN && selectedRole !== user.role && (
+            <p className="text-xs text-muted-foreground">
+              Moving a house admin to another role also frees their house.
+            </p>
+          )}
+
           {/* Error Message */}
           {error && (
             <div className="flex items-start gap-2 p-3 bg-destructive/10 border border-destructive/20 rounded-lg">
@@ -152,7 +193,7 @@ export const ChangeRoleModal: React.FC<ChangeRoleModalProps> = ({
           </Button>
           <Button
             onClick={handleConfirm}
-            disabled={isLoading || selectedRole === user.role}
+            disabled={isLoading || !canSubmit}
             className="gap-2"
           >
             {isLoading && <Loader2 className="size-4 animate-spin" />}

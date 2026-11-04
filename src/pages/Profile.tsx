@@ -6,12 +6,13 @@ import { toast } from "@/hooks/use-toast";
 import useUser from "@/hooks/users/queries/useUser";
 import useUpdateAvatar from "@/hooks/users/mutations/useUpdateAvatar";
 import appToast from "@/lib/appToast";
-import { isAdmin, isSuperAdmin } from "@/lib/utils/authRoles";
+import { isAdmin, isFamilyHouseAdmin, isSuperAdmin } from "@/lib/utils/authRoles";
 import { useStore } from "@/store/useStore";
 import {
   Bell,
   Camera,
   Download,
+  Home,
   LayoutDashboard,
   Loader2,
   LogOut,
@@ -388,6 +389,18 @@ const Profile = () => {
         }
       })()}
 
+      <Link to="/my-lodge" className="flex items-center gap-3 p-4 card-listing">
+        <div className="flex items-center justify-center size-10 rounded-xl bg-primary/15 text-primary">
+          <Home className="size-5" />
+        </div>
+        <div className="flex-1">
+          <p className="text-sm font-medium">Corpers' Lodge</p>
+          <p className="text-xs text-muted-foreground">
+            Book a family house bed, or view and edit your booking
+          </p>
+        </div>
+      </Link>
+
       <Link to="" className="flex items-center gap-3 p-4 card-listing">
         <div className="flex items-center justify-center size-10 rounded-xl bg-primary/15 text-primary">
           <ShieldCheck className="size-5" />
@@ -412,6 +425,23 @@ const Profile = () => {
             <p className="text-sm font-medium">Admin Dashboard</p>
             <p className="text-xs text-muted-foreground">
               Manage users, listings & verifications
+            </p>
+          </div>
+        </Link>
+      )}
+
+      {isFamilyHouseAdmin(user) && (
+        <Link
+          to="/family-house"
+          className="flex items-center gap-3 p-4 card-listing"
+        >
+          <div className="flex items-center justify-center size-10 rounded-xl bg-accent/30 text-accent-foreground">
+            <Home className="size-5" />
+          </div>
+          <div className="flex-1">
+            <p className="text-sm font-medium">Family House Portal</p>
+            <p className="text-xs text-muted-foreground">
+              Manage lodges, beds, pickup & corper bookings
             </p>
           </div>
         </Link>

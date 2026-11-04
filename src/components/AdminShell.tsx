@@ -10,6 +10,7 @@ import {
   Loader2,
   Bell,
   ClipboardCheck,
+  Building2,
 } from "lucide-react";
 import { cn } from "@/lib/utils/utils";
 import useUser from "@/hooks/users/queries/useUser";
@@ -43,6 +44,13 @@ export const AdminShell = ({ children }: { children: ReactNode }) => {
     { to: "/admin/ads", label: "Ads", icon: ClipboardCheck },
     { to: "/admin/seller-verification", label: "Verify", icon: ShieldCheck },
     { to: "/admin/categories", label: "Categories", icon: ShieldCheck },
+    {
+      to: "/admin/family-houses",
+      label: "Houses",
+      icon: Building2,
+      // houses and their applications are two screens of one section
+      match: "/admin/family-house",
+    },
     ...(isAdmin(user)
       ? [{ to: "/admin/notifications", label: "Notifications", icon: Bell }]
       : []),
@@ -64,7 +72,8 @@ export const AdminShell = ({ children }: { children: ReactNode }) => {
       </div>
       <div className="flex gap-1 p-1 mb-4 overflow-x-auto bg-secondary rounded-2xl no-scrollbar">
         {tabs.map((t) => {
-          const active = pathname === t.to;
+          const active =
+            pathname === t.to || pathname.startsWith(t.match ?? `${t.to}/`);
           return (
             <Link
               key={t.to}

@@ -1,13 +1,14 @@
 import { SellerVerificationStatusEnum } from "./adminSellerVerification";
 
 export type Status = "active" | "inactive" | "suspended";
-type Role = "seller" | "buyer" | "admin";
+type Role = "seller" | "buyer" | "admin" | "family_house_admin";
 
 export enum UserRoleEnum {
   SELLER = "seller",
   BUYER = "buyer",
   ADMIN = "admin",
   SUPER_ADMIN = "super admin",
+  FAMILY_HOUSE_ADMIN = "family_house_admin",
 }
 
 export interface UpdateProfilePayload {

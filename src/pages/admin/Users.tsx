@@ -24,6 +24,7 @@ const ROLE_TABS: { label: string; value: UserRoleEnum | "all" }[] = [
   { label: "Buyers",      value: UserRoleEnum.BUYER },
   { label: "Sellers",     value: UserRoleEnum.SELLER },
   { label: "Admins",      value: UserRoleEnum.ADMIN },
+  { label: "House admins",value: UserRoleEnum.FAMILY_HOUSE_ADMIN },
   //{ label: "Super Admins",value: UserRoleEnum.SUPER_ADMIN },
   { label: "All",         value: "all" },
 ];
@@ -46,6 +47,7 @@ const ROLE_LABELS: Record<string, string> = {
   buyer:      "Buyer",
   seller:     "Seller",
   admin:      "Admin",
+  family_house_admin: "Family House Admin",
   superadmin: "Super Admin",
 };
 

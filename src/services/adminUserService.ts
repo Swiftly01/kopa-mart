@@ -28,9 +28,10 @@ export class AdminUserService {
   static async searchUsers(
     search: string,
     limit = 10,
+    role?: UserRoleEnum,
   ): Promise<PaginatedResponse<AdminUserSummary>> {
     const { data } = await apiClient.get(`${apiBaseUrl}/api/v1/admin/users`, {
-      params: { search: search || undefined, page: 1, limit },
+      params: { search: search || undefined, page: 1, limit, role },
     });
     return data;
   }
@@ -43,10 +44,15 @@ export class AdminUserService {
     return response.data.data.user;
   }
 
-  static async changeUserRole(userId: string, newRole: string): Promise<User> {
+  // `familyHouseId` is required when newRole is family_house_admin and ignored otherwise
+  static async changeUserRole(
+    userId: string,
+    newRole: string,
+    familyHouseId?: string,
+  ): Promise<User> {
     const response = await apiClient.patch<{ data: { user: User } }>(
       `${apiBaseUrl}/api/v1/admin/users/${userId}/role`,
-      { newRole },
+      { newRole, ...(familyHouseId ? { familyHouseId } : {}) },
     );
 
     return response.data.data.user;

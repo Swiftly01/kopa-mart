@@ -4,6 +4,11 @@ import { Toaster } from "@/components/ui/toaster";
 import { TooltipProvider } from "@/components/ui/tooltip";
 import { QueryClient, QueryClientProvider } from "@tanstack/react-query";
 import { BrowserRouter, Navigate, Outlet, Route, Routes } from "react-router-dom";
+import LodgeBrowse from "./pages/corper-lodge/LodgeBrowse.tsx";
+import BookLodge from "./pages/corper-lodge/BookLodge.tsx";
+import MyLodge from "./pages/corper-lodge/MyLodge.tsx";
+import MyBookingDetail from "./pages/corper-lodge/MyBookingDetail.tsx";
+import EditMyBooking from "./pages/corper-lodge/EditMyBooking.tsx";
 import ProtectedRoute from "./components/ProtectedRoute.tsx";
 import ResetPasswordForm from "./components/ResetPasswordForm.tsx";
 import NotificationPermissionPrompt from "./components/ui/NotificationPermissionPrompt.tsx";
@@ -61,6 +66,17 @@ import VideoCallPage from "./pages/calls/VideoCallPage.tsx";
 import ChooseCategory from "./pages/post-ad/ChooseCategory.tsx";
 import PostAdForm from "./pages/post-ad/PostAdForm.tsx";
 import MyAds from "./pages/post-ad/MyAds.tsx";
+import FamilyHouseShell from "./components/family-house/FamilyHouseShell.tsx";
+import LodgeLayout from "./components/family-house/LodgeLayout.tsx";
+import Lodges from "./pages/family-house/Lodges.tsx";
+import LodgeSetup from "./pages/family-house/LodgeSetup.tsx";
+import LodgeBookings from "./pages/family-house/LodgeBookings.tsx";
+import LodgeInventory from "./pages/family-house/LodgeInventory.tsx";
+import LodgePickup from "./pages/family-house/LodgePickup.tsx";
+import FamilyHouses from "./pages/admin/family-houses/FamilyHouses.tsx";
+import FamilyHouseDetail from "./pages/admin/family-houses/FamilyHouseDetail.tsx";
+import FamilyHouseApplications from "./pages/admin/family-houses/Applications.tsx";
+import FamilyHouseApplicationDetail from "./pages/admin/family-houses/ApplicationDetail.tsx";
 
 const queryClient = new QueryClient();
 
@@ -183,6 +199,37 @@ const App = () => (
                   path="/admin/notifications"
                   element={<AdminNotifications />}
                 />
+                {/* family house, super admin: houses, their admins and the application queue */}
+                <Route path="/admin/family-houses" element={<FamilyHouses />} />
+                <Route
+                  path="/admin/family-houses/:houseId"
+                  element={<FamilyHouseDetail />}
+                />
+                <Route
+                  path="/admin/family-house-applications"
+                  element={<FamilyHouseApplications />}
+                />
+                <Route
+                  path="/admin/family-house-applications/:applicationId"
+                  element={<FamilyHouseApplicationDetail />}
+                />
+                {/* family house: the exco's lodge portal (house admins only) */}
+                {/* corper side: browse lodges, book a bed, view / edit / cancel it */}
+                <Route path="/lodges" element={<LodgeBrowse />} />
+                <Route path="/lodges/:lodgeId/book" element={<BookLodge />} />
+                <Route path="/my-lodge" element={<MyLodge />} />
+                <Route path="/my-lodge/:bookingId" element={<MyBookingDetail />} />
+                <Route path="/my-lodge/:bookingId/edit" element={<EditMyBooking />} />
+                <Route path="/family-house" element={<FamilyHouseShell />}>
+                  <Route index element={<Lodges />} />
+                  <Route path="lodges/:lodgeId" element={<LodgeLayout />}>
+                    <Route index element={<Navigate to="setup" replace />} />
+                    <Route path="setup" element={<LodgeSetup />} />
+                    <Route path="bookings" element={<LodgeBookings />} />
+                    <Route path="inventory" element={<LodgeInventory />} />
+                    <Route path="pickup" element={<LodgePickup />} />
+                  </Route>
+                </Route>
               </Route>
               <Route path="*" element={<NotFound />} />
             </Routes>

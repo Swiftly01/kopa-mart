@@ -49,7 +49,9 @@ export function handleAxiosError<TField extends string>(
     if (status >= 400 && status < 500) {
       return appToast({
         title: "Request failed",
-        description: data?.message || "Something went wrong",
+        description: Array.isArray(data?.message)
+          ? data.message.join(", ")
+          : data?.message || "Something went wrong",
         variant: "destructive",
       });
     }
