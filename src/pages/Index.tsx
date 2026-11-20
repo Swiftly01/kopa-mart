@@ -291,13 +291,13 @@ const Index = () => {
           <div className="flex items-center justify-between mb-3">
             <div>
               <h2 className="font-semibold">Latest listings</h2>
-              {!isLoading && totalCount > 0 && (
+              {/* {!isLoading && totalCount > 0 && (
                 <p className="text-xs text-muted-foreground mt-0.5">
                   {totalCount.toLocaleString()}{" "}
                   {totalCount === 1 ? "listing" : "listings"}
                   {(debouncedQ || activeFilters > 0) && " found"}
                 </p>
-              )}
+              )} */}
             </div>
             <Link to="/listings" className="text-xs font-medium text-primary">
               View all
