@@ -18,6 +18,7 @@ import Pagination from "@/components/ui/pagintion";
 import useAllUsers from "@/hooks/admin/users/queries/useAllUsers";
 import { UserRoleEnum } from "@/types/user";
 import { ITEMS_PER_PAGE } from "@/lib/utils/config";
+import { ExportSellersButton } from "@/components/admin/users/ExportSellersButton";
 
 
 const ROLE_TABS: { label: string; value: UserRoleEnum | "all" }[] = [
@@ -114,6 +115,11 @@ const UsersPage = () => {
               Manage and review all registered users
             </p>
           </div>
+          <div className="flex items-center gap-3">
+            {/* Export is only relevant on the sellers tab */}
+            {activeTab === UserRoleEnum.SELLER && (
+              <ExportSellersButton filters={{ search: searchQuery.trim() || undefined }} />
+            )}
           <div className="flex items-center gap-2 px-3 py-1.5 bg-secondary rounded-lg">
             <span className="text-sm font-medium text-muted-foreground">
               {ROLE_TABS.find((t) => t.value === activeTab)?.label ?? activeTab}:
@@ -121,6 +127,7 @@ const UsersPage = () => {
             <span className="text-lg font-semibold text-foreground">
               {totalCount}
             </span>
+          </div>
           </div>
         </div>
 
