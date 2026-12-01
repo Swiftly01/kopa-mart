@@ -13,7 +13,7 @@ import { Switch } from "@/components/ui/switch";
 import { Textarea } from "@/components/ui/textarea";
 import { IconPicker } from "@/components/ui/IconPicker";
 import { CategoryIcon } from "@/components/ui/CategoryIcon";
-import { DEFAULT_CATEGORY_ICON_NAME } from "@/lib/categoryIcons";
+import { DEFAULT_CATEGORY_ICON } from "@/lib/category-icons";
 import useStoreCategory from "@/hooks/admin/categories/mutations/useStoreCategory";
 import useGetCategories from "@/hooks/admin/categories/queries/useGetCategories";
 import appToast from "@/lib/appToast";
@@ -118,7 +118,7 @@ const CategoryForm = () => {
     resolver: zodResolver(categorySchema),
     defaultValues: {
       code: "",
-      icon: DEFAULT_CATEGORY_ICON_NAME,
+      icon: DEFAULT_CATEGORY_ICON,
       name: "",
       description: "",
       parentId: null,

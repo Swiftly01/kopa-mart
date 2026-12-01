@@ -1,34 +1,49 @@
+import { useMemo } from "react";
 import { Tag } from "lucide-react";
 import { cn } from "@/lib/utils/utils";
-import { resolveCategoryIcon } from "@/lib/categoryIcons";
+import { parseCategoryIcon } from "@/lib/category-icons";
+import { useIconPack } from "@/hooks/category-icons/useIconPack";
 
 interface CategoryIconProps {
-  /** The raw `category.icon` value — a react-icons key, a legacy emoji, or empty. */
+  // the raw `category.icon` value, see lib/category-icons for the formats
   icon?: string | null;
   className?: string;
 }
 
-/**
- * Renders a category's icon.
- *
- * `category.icon` can be:
- *  - a react-icons key (new categories, chosen via the icon picker)
- *  - a legacy emoji string (categories created before this feature)
- *  - empty / unknown (falls back to a generic tag icon)
- */
+// renders a category icon from a library, an image, a legacy emoji or a fallback tag
 export const CategoryIcon = ({ icon, className }: CategoryIconProps) => {
-  const Icon = resolveCategoryIcon(icon);
+  const parsed = useMemo(() => parseCategoryIcon(icon), [icon]);
+  const { pack } = useIconPack(
+    parsed.kind === "icon" ? parsed.packId : undefined,
+  );
 
-  if (Icon) {
-    return <Icon className={cn("size-[1em]", className)} aria-hidden />;
+  const sizeClass = cn("size-[1em]", className);
+
+  if (parsed.kind === "image") {
+    return (
+      <img
+        src={parsed.url}
+        alt=""
+        loading="lazy"
+        className={cn(sizeClass, "object-contain")}
+      />
+    );
   }
 
-  if (icon) {
-    // Legacy emoji / plain text icon — render as-is.
-    return <span className={className}>{icon}</span>;
+  if (parsed.kind === "text") {
+    return <span className={className}>{parsed.text}</span>;
   }
 
-  return <Tag className={cn("size-[1em]", className)} aria-hidden />;
+  if (parsed.kind === "icon") {
+    // keep the space reserved while the pack downloads so the layout does not jump
+    if (!pack)
+      return <span className={cn(sizeClass, "inline-block")} aria-hidden />;
+
+    const Icon = pack.icons[parsed.name];
+    if (Icon) return <Icon className={sizeClass} aria-hidden />;
+  }
+
+  return <Tag className={sizeClass} aria-hidden />;
 };
 
 export default CategoryIcon;
