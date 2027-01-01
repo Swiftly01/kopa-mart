@@ -50,6 +50,7 @@ import Signup from "./pages/Signup";
 import Support from "./pages/Support";
 import VerifyEmail from "./pages/VerifyEmail";
 import Notification from "./pages/Notification.tsx";
+import AdminCampaigns from "./pages/admin/AdminCampaigns.tsx";
 import AdminNotifications from "./pages/admin/AdminNotifications.tsx";
 import NotificationPushListener from "./components/ui/NotificationPushListener.tsx";
 import { ChatSocketProvider } from "./context/ChatSocketContext.tsx";
@@ -178,6 +179,10 @@ const App = () => (
                 <Route
                   path="/admin/categories/:id"
                   element={<CategoryDetailPage />}
+                />
+                <Route
+                  path="/admin/campaigns"
+                  element={<AdminCampaigns />}
                 />
                 <Route
                   path="/admin/notifications"

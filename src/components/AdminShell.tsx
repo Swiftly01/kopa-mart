@@ -1,3 +1,4 @@
+import { Megaphone } from "lucide-react";
 import { ReactNode } from "react";
 import { Link, useLocation, Navigate } from "react-router-dom";
 //import { useCurrentUser, isAdmin, isSuperAdmin } from "@/store/useStore";
@@ -44,7 +45,7 @@ export const AdminShell = ({ children }: { children: ReactNode }) => {
     { to: "/admin/seller-verification", label: "Verify", icon: ShieldCheck },
     { to: "/admin/categories", label: "Categories", icon: ShieldCheck },
     ...(isAdmin(user)
-      ? [{ to: "/admin/notifications", label: "Notifications", icon: Bell }]
+      ? [{ to: "/admin/notifications", label: "Notifications", icon: Bell }, { to: "/admin/campaigns", label: "Campaigns", icon: Megaphone }]
       : []),
   ];
   return (
