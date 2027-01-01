@@ -1,5 +1,6 @@
 import { useState } from "react";
 import { useMutation, useQueryClient } from "@tanstack/react-query";
+import ImagePicker from "./ImagePicker";
 import RecipientList from "./RecipientList";
 import appToast from "@/lib/appToast";
 import { adminCampaignService, CampaignDto } from "@/services/adminCampaignService";
@@ -68,7 +69,7 @@ export default function CampaignForm() {
         <input className={field} aria-label="Title" placeholder="Title, e.g. Happy New Year 2027!" maxLength={120} value={form.title} onChange={(e) => set("title", e.target.value)} />
         <textarea className={field} aria-label="Message" placeholder="Your message" rows={8} maxLength={3000} value={form.message} onChange={(e) => set("message", e.target.value)} />
         <input className={field} aria-label="Link" placeholder="Link (optional), https://kopamart.com" value={form.linkUrl} onChange={(e) => set("linkUrl", e.target.value)} />
-        <input type="file" aria-label="Picture" accept="image/jpeg,image/png,image/webp" onChange={(e) => e.target.files?.[0] && upload.mutate(e.target.files[0])} />
+        <ImagePicker imageUrl={imageUrl} uploading={upload.isPending} onPick={(file) => { upload.mutate(file); setConfirming(false); }} onRemove={() => { setImageUrl(""); setConfirming(false); }} />
         <div className="flex gap-4 text-sm">
           {(["email", "push"] as const).map((c) => (
             <label key={c} className="flex items-center gap-2">
